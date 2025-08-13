@@ -1,0 +1,52 @@
+﻿@model IEnumerable<TraningMangement.Models.Course>
+
+@{
+    ViewData["Title"] = "Courses List";
+}
+
+
+
+<h2>Courses</h2>
+
+
+<form method="get" asp-controller="Course" asp-action="Index" class="mb-3">
+    <select name="category" class="form-select" onchange="this.form.submit()">
+        <option value="">All Categories</option>
+        @foreach (var cat in Enum.GetValues(typeof(TraningMangement.Models.CourseCategory)))
+        {
+            var isSelected = ViewBag.SelectedCategory != null && ViewBag.SelectedCategory.ToString() == cat.ToString();
+            <option value="@cat" selected="@(isSelected ? "selected" : null)">
+                @cat
+            </option>
+        }
+    </select>
+</form>
+
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Category</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Is Active</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var course in Model)
+        {
+            <tr>
+                <td>@course.Id</td>
+                <td>@course.Name</td>
+                <td>@course.Description</td>
+                <td>@course.Category</td>
+                <td>@course.StartDate.ToString("yyyy-MM-dd")</td>
+                <td>@course.EndDate.ToString("yyyy-MM-dd")</td>
+                <td>@(course.IsActive ? "Yes" : "No")</td>
+            </tr>
+        }
+    </tbody>
+</table>
