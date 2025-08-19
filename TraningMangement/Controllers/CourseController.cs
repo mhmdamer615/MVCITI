@@ -1,73 +1,81 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using TraningMangement.Models;
-using TraningMangement.Models.VM;
+﻿using System;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using TraningMangement.BLL.Services;
+using TraningMangement.BLL.VM;
+using TraningMangement.DAL.Models;
 
 namespace TraningMangement.Controllers
 {
     public class CourseController : Controller
     {
-        private static readonly List<Course> _courses = new List<Course>
+        private readonly ICourseService _courseService;
+
+        public CourseController(ICourseService courseService)
         {
-            new Course
-            {
-                Id = 1,
-                Name = "C# Fundamentals",
-                Description = "Learn the basics of C# programming.",
-                Category = CourseCategory.Programming,
-                StartDate = new DateTime(2025, 1, 15),
-                EndDate = new DateTime(2025, 2, 15),
-                IsActive = true
-            },
-            new Course
-            {
-                Id = 2,
-                Name = "UI/UX Design",
-                Description = "Principles of user interface and user experience design.",
-                Category = CourseCategory.Design,
-                StartDate = new DateTime(2025, 3, 1),
-                EndDate = new DateTime(2025, 4, 1),
-                IsActive = false
-            },
-            new Course
-            {
-                Id = 3,
-                Name = "Digital Marketing",
-                Description = "Learn SEO, social media marketing, and more.",
-                Category = CourseCategory.Marketing,
-                StartDate = new DateTime(2025, 5, 10),
-                EndDate = new DateTime(2025, 6, 10),
-                IsActive = true
-            }
-        };
-
-
-        public IActionResult Index(CourseCategory? category)
-        {
-            var courses = _courses.AsEnumerable();
-
-            if (category.HasValue)
-                courses = courses.Where(c => c.Category == category.Value);
-
-            ViewBag.SelectedCategory = category;
-            return View(courses);
+            _courseService = courseService;
         }
 
-        public IActionResult GetById(int id)
+
+        public IActionResult Index(string searchName, int page = 1)
         {
-            var course = _courses.FirstOrDefault(c => c.Id == id);
+            var model = _courseService.GetPaged(searchName, page, 2); 
+            return View(model);
+        }
+
+        public IActionResult Details(Guid id)
+        {
+            var course = _courseService.GetById(id); 
             if (course == null) return NotFound();
+            return View(course);
+        }
 
-            var vm = new CourseVM
+        public IActionResult Create()
+        {
+
+
+            return View(new CreateCourseVM());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken] 
+        public IActionResult Create(CreateCourseVM vm)
+        {
+            if (ModelState.IsValid)
             {
-                Name = course.Name,
-                Description = course.Description,
-                Category = course.Category,
-                StartDate = course.StartDate,
-                EndDate = course.EndDate,
-                InstructorId = course.InstructorId
-            };
+                _courseService.Create(vm);
+                return RedirectToAction("Index");
+            }
 
-            return View("Details", vm);
+            return View(vm);
+        }
+
+        public IActionResult Edit(Guid id)
+        {
+ 
+            var vm = _courseService.GetEditById(id); 
+            if (vm == null) return NotFound();
+            
+            return View(vm);
+        }
+
+        [HttpPost]
+        public IActionResult Edit(EditCourseVM vm)
+        {
+            if (ModelState.IsValid)
+            {
+                _courseService.Update(vm);
+                return RedirectToAction(nameof(Index));
+            }
+            return View(vm);
+        }
+
+        
+        public IActionResult Delete(Guid id)
+        {
+            _courseService.Delete(id);
+            return RedirectToAction(nameof(Index));
         }
     }
 }

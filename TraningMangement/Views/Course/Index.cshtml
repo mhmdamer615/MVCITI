@@ -1,52 +1,74 @@
-﻿@model IEnumerable<TraningMangement.Models.Course>
-
-@{
-    ViewData["Title"] = "Courses List";
-}
+﻿@model CourseListVM
 
 
 
-<h2>Courses</h2>
+<p>
+    <a asp-action="Create" class="btn btn-success">Create New Course</a>
+</p>
 
-
-<form method="get" asp-controller="Course" asp-action="Index" class="mb-3">
-    <select name="category" class="form-select" onchange="this.form.submit()">
-        <option value="">All Categories</option>
-        @foreach (var cat in Enum.GetValues(typeof(TraningMangement.Models.CourseCategory)))
-        {
-            var isSelected = ViewBag.SelectedCategory != null && ViewBag.SelectedCategory.ToString() == cat.ToString();
-            <option value="@cat" selected="@(isSelected ? "selected" : null)">
-                @cat
-            </option>
-        }
-    </select>
+<form asp-action="Index" method="get">
+    <input type="text" name="searchName" value="@Model.SearchName" placeholder="Search by Name" />
+    <button type="submit">Search</button>
 </form>
 
 
-<table class="table table-bordered table-striped">
+<table class="table">
     <thead>
         <tr>
-            <th>Id</th>
             <th>Name</th>
             <th>Description</th>
             <th>Category</th>
             <th>Start Date</th>
             <th>End Date</th>
             <th>Is Active</th>
+            <th>Details</th>
         </tr>
     </thead>
     <tbody>
-        @foreach (var course in Model)
+        @foreach (var item in Model.Courses)
         {
             <tr>
-                <td>@course.Id</td>
-                <td>@course.Name</td>
-                <td>@course.Description</td>
-                <td>@course.Category</td>
-                <td>@course.StartDate.ToString("yyyy-MM-dd")</td>
-                <td>@course.EndDate.ToString("yyyy-MM-dd")</td>
-                <td>@(course.IsActive ? "Yes" : "No")</td>
+                <td>@item.Name</td>
+                <td>@item.Description</td>
+                <td>@item.Category</td>
+                <td>@item.StartDate</td>
+                <td>@item.EndDate</td>
+                <td>@item.IsActive</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info">Details</a>
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-primary">Update</a>
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger">Delete</a>
+                </td>
             </tr>
         }
     </tbody>
 </table>
+
+<div>
+    Page @Model.CurrentPage of @Model.TotalPages
+</div>
+
+<nav>
+    <ul class="pagination">
+        @if (Model.CurrentPage > 1)
+        {
+            <li class="page-item">
+                <a class="page-link" asp-action="Index" asp-route-page="@(Model.CurrentPage - 1)" asp-route-searchName="@Model.SearchName">Previous</a>
+            </li>
+        }
+
+        @for (int i = 1; i <= Model.TotalPages; i++)
+        {
+            <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-searchName="@Model.SearchName">@i</a>
+            </li>
+        }
+
+        @if (Model.CurrentPage < Model.TotalPages)
+        {
+            <li class="page-item">
+                <a class="page-link" asp-action="Index" asp-route-page="@(Model.CurrentPage + 1)" asp-route-searchName="@Model.SearchName">Next</a>
+            </li>
+        }
+    </ul>
+</nav>

@@ -1,6 +1,6 @@
-using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using TraningMangement.Models;
+using System.Diagnostics;
+using TraningMangement.DAL.Models;
 
 namespace TraningMangement.Controllers
 {
